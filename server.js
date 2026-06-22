@@ -1,3 +1,6 @@
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 require('dotenv').config();
 const express = require('express');
 const mongoose = require('mongoose');
@@ -46,13 +49,28 @@ app.use((err, _req, res, _next) => {
 });
 
 // ── Database + Start ────────────────────────────────────────────────────────
-mongoose
-  .connect(MONGO_URI)
-  .then(() => {
-    console.log('✅  MongoDB connected:', MONGO_URI);
-    app.listen(PORT, () => console.log(`🚀  Server running on http://localhost:${PORT}`));
-  })
-  .catch(err => {
+mongoose.set('strictQuery', true);
+
+const connectDB = async () => {
+  try {
+    await mongoose.connect(MONGO_URI, {
+      serverSelectionTimeoutMS: 10000, // fail fast instead of hanging
+    });
+    console.log('✅  MongoDB connected');
+  } catch (err) {
     console.error('❌  MongoDB connection error:', err.message);
     process.exit(1);
-  });
+  }
+};
+
+connectDB().then(() => {
+  app.listen(PORT, () => console.log(`🚀  Server running on port ${PORT}`));
+});
+
+// Optional: log if connection drops later (helps debugging on cloud hosts)
+mongoose.connection.on('disconnected', () => {
+  console.warn('⚠️  MongoDB disconnected');
+});
+mongoose.connection.on('error', (err) => {
+  console.error('⚠️  MongoDB runtime error:', err.message);
+});
