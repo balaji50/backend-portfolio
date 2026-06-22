@@ -43,7 +43,8 @@ router.post('/seed/demo', async (req, res, next) => {
         { name: 'Express.js',  level: 70, category: 'Backend'  },
         { name: 'MongoDB',     level: 68, category: 'Backend'  },
         { name: 'Git & GitHub', level: 80, category: 'Tools'   },
-        { name: 'REST APIs',   level: 78, category: 'Tools'    }
+        { name: 'REST APIs',   level: 78, category: 'Tools'    },
+        { name: 'AI Tools',   level: 80, category: 'Tools'    }
       ],
       experience: [
         {
